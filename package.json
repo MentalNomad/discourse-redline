@@ -1,0 +1,23 @@
+{
+  "name": "discourse-redline",
+  "version": "0.1.0-draft.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "test:ruby": "node scripts/test-ruby.mjs",
+    "refine": "node scripts/refine.mjs",
+    "demo": "node scripts/demo-server.mjs"
+  },
+  "dependencies": {
+    "diff": "9.0.0",
+    "parse5": "8.1.1"
+  },
+  "devDependencies": {
+    "@ruby/3.4-wasm-wasi": "2.10.1",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.65.0"
+  }
+}

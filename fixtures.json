@@ -1,0 +1,96 @@
+{
+  "fixtures": [
+    {
+      "name": "Notice period and obligation",
+      "old": "The board may give notice within 30 days.",
+      "new": "The board shall give notice within 45 days."
+    },
+    {
+      "name": "Rewritten paragraph",
+      "old": "The committee shall review every request within 30 days, record its reasons, and notify the applicant in writing. A request may be refused only for material noncompliance.",
+      "new": "Within 45 business days, the committee shall review each complete request and notify the applicant electronically, recording its reasons. A request may be refused only for material noncompliance."
+    },
+    {
+      "name": "Moved and edited clause",
+      "old": "Applications must identify the applicant and include supporting records.\n\nThe board shall give written notice within 30 days of receipt.\n\nRecords shall be retained for seven years after the final decision.\n\nAppeals must be filed with the secretary and include the grounds for review.",
+      "new": "Applications must identify the applicant and include supporting records.\n\nRecords shall be retained for seven years after the final decision.\n\nAppeals must be filed with the secretary and include the grounds for review.\n\nThe board shall give written notice within 45 days of receipt."
+    },
+    {
+      "name": "Split paragraph and inserted exception",
+      "old": "The policy applies to all directors. Each director shall disclose any financial interest before voting. The secretary shall retain each disclosure.",
+      "new": "The policy applies to all directors.\n\nEach director shall disclose any financial interest before voting, except for interests held through a diversified fund.\n\nThe secretary shall retain each disclosure."
+    },
+    {
+      "name": "Repeated boilerplate deletion",
+      "old": "The director shall disclose any interest.\n\nThe trustee shall disclose any interest.\n\nThe director shall disclose any interest.",
+      "new": "The director shall disclose any interest.\n\nThe director shall disclose any interest."
+    },
+    {
+      "name": "Negation and punctuation",
+      "old": "Approval is required; consent shall be withheld.",
+      "new": "Approval is required: consent shall not be withheld."
+    },
+    {
+      "name": "Amounts and Unicode",
+      "old": "The fee is $10,000.00 (€9,500); José’s authorization is required. ⚖️",
+      "new": "The fee is $100,000.00 (€95,000); Zoë’s authorization is required. ⚖️"
+    },
+    {
+      "name": "Whitespace and final newline",
+      "old": "A  member\tshall vote.\n",
+      "new": "A member shall vote."
+    },
+    {
+      "name": "CRLF source text",
+      "old": "First clause.\r\nSecond clause.",
+      "new": "First clause.\r\nChanged second clause."
+    },
+    {
+      "name": "Literal markup",
+      "old": "The literal term is <script> and the limit is A & B.",
+      "new": "The literal term is <iframe> and the limit is A & C."
+    }
+  ],
+  "richFixtures": [
+    {
+      "name": "Formatted paragraph",
+      "old": "<p>The board <strong>may</strong> give notice within 30 days.</p>",
+      "new": "<p>The board <strong>shall</strong> give notice within 45 days.</p>"
+    },
+    {
+      "name": "Formatting only",
+      "old": "<p>The board may approve.</p>",
+      "new": "<p>The board <strong>may</strong> approve.</p>"
+    },
+    {
+      "name": "Link destination only",
+      "old": "<p>See <a href=\"/policy/old\">the policy</a>.</p>",
+      "new": "<p>See <a href=\"/policy/new\">the policy</a>.</p>"
+    },
+    {
+      "name": "Ordered list renumbering",
+      "old": "<ol start=\"4\"><li>The board approves.</li><li>The secretary records.</li></ol>",
+      "new": "<ol start=\"6\"><li>The board approves.</li><li>The secretary records.</li></ol>"
+    },
+    {
+      "name": "Nested list",
+      "old": "<ol><li>Disclose interests.<ul><li>Include financial interests.</li><li>Include family interests.</li></ul></li><li>Record the vote.</li></ol>",
+      "new": "<ol><li>Disclose interests.<ul><li>Include material financial interests.</li></ul></li><li>Record the vote.</li></ol>"
+    },
+    {
+      "name": "Table cell and deleted row",
+      "old": "<table><tbody><tr><td>Notice</td><td>30 days</td></tr><tr><td>Appeal</td><td>10 days</td></tr><tr><td>Retention</td><td>7 years</td></tr></tbody></table>",
+      "new": "<table><tbody><tr><td>Notice</td><td>45 days</td></tr><tr><td>Retention</td><td>7 years</td></tr></tbody></table>"
+    },
+    {
+      "name": "Paragraph split",
+      "old": "<p>The board approves. The secretary records.</p>",
+      "new": "<p>The board approves.</p><p>The secretary records promptly.</p>"
+    },
+    {
+      "name": "Moved and edited paragraphs",
+      "old": "<p>The board shall give written notice within 30 days.</p><p>Records shall be retained for seven years.</p><p>Appeals must be filed with the secretary.</p>",
+      "new": "<p>Records shall be retained for seven years.</p><p>Appeals must be filed with the secretary.</p><p>The board shall give written notice within 45 days.</p>"
+    }
+  ]
+}

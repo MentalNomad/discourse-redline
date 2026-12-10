@@ -1,0 +1,4 @@
+en:
+  site_settings:
+    redline_enabled: "Enable the draft enhanced revision comparison viewer."
+    redline_categories: "Categories with enhanced redlines. Empty enables all categories."

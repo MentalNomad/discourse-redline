@@ -1,0 +1,18 @@
+
+:root{color-scheme:light;font:17px/1.55 system-ui,sans-serif;color:#1c2932;background:#f3f5f7}
+*{box-sizing:border-box}body{margin:0}main{max-width:1200px;margin:32px auto;padding:0 24px}h1{font-size:2rem;margin-bottom:.3em}
+a{color:#125e9c}button,select,input{font:inherit;padding:8px 12px;border:1px solid #9aa8b3;border-radius:5px;background:white;color:inherit}
+button{cursor:pointer}button:disabled{opacity:.5;cursor:default}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #2e6edb;outline-offset:3px}
+.toolbar{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:22px 0}.toolbar label{display:grid;gap:4px}.toolbar .check{display:block}
+.status{padding:12px;background:#e9eff6;border-radius:4px}.error{background:#ffeded;color:#8a1320}.muted,small{color:#4c5d68}
+.redline-block{background:white;border:1px solid #cdd5dc;border-radius:7px;margin:14px 0;padding:18px;break-inside:avoid}
+.block-label{font-size:.8rem;color:#4c5d68;margin-bottom:8px}.redline-text{white-space:pre-wrap;overflow-wrap:anywhere}
+ins{background:#d8f3e1;color:#084e2c;text-decoration:underline;text-decoration-thickness:2px}del{background:#fbe0df;color:#8b2028;text-decoration:line-through}del+ins{margin-left:.15em}
+.move{color:#57419b;font-weight:600}.columns{display:grid;grid-template-columns:1fr 1fr;gap:20px}.columns>div{min-width:0}
+.original{white-space:pre-wrap;overflow-wrap:anywhere}.original p{margin:.5em 0}.original blockquote{border-left:3px solid #bbb;padding-left:12px}
+.link-target{font-size:.8em;color:#525b66;overflow-wrap:anywhere}.table-row{width:100%;table-layout:fixed;border-collapse:collapse}
+.cell{padding:9px;border:1px solid #bec9d0;white-space:pre-wrap;overflow-wrap:anywhere}.table-row .cell:first-child{font-weight:600}.column-label{display:block;font-size:.75em;color:#4c5d68;font-weight:normal;margin-bottom:4px}
+.warnings{background:#fff2d4;padding:12px 32px}.metadata{font-size:.8rem;overflow-wrap:anywhere;white-space:pre-wrap}summary{cursor:pointer}details{margin-top:12px}
+.export-note{font-size:.9rem}.hidden,[hidden]{display:none!important}.number{font-weight:bold;margin-right:8px}
+@media(max-width:650px){main{padding:0 12px;margin:20px auto}.columns{grid-template-columns:1fr}.toolbar{gap:8px}.redline-block{padding:12px}}
+@media print{:root{background:white;font-size:11pt}main{max-width:none;margin:0;padding:0}.toolbar,.no-print{display:none!important}.redline-block{border-color:#ccc}ins,del{-webkit-print-color-adjust:exact;print-color-adjust:exact}details>summary{display:none}details>*{display:block}a{color:inherit}}

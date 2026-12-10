@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" data-api-base="@API_BASE@" data-asset-base="@ASSET_BASE@">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compare versions · @TITLE@</title>
+  <link rel="stylesheet" href="@ASSET_BASE@/redline.css">
+  <script src="@ASSET_BASE@/redline-app.js" defer></script>
+</head>
+<body><main>
+  <a class="no-print" href="@POST_URL@">← Back to discussion</a>
+  <h1>Compare versions</h1>
+  <p id="document-title">@TITLE@</p>
+  <form id="selection" class="toolbar">
+    <label>Before<select id="from" name="from" required></select></label>
+    <button id="swap" type="button" aria-label="Swap selected versions">⇄ Swap</button>
+    <label>After<select id="to" name="to" required></select></label>
+    <button type="submit">Compare</button>
+    <button id="more" type="button" hidden>Load older versions</button>
+  </form>
+  <div id="status" class="status" role="status" aria-live="polite">Loading available versions…</div>
+  <button id="refresh-pair" type="button" hidden>Compare current contents of these versions</button>
+  <div class="toolbar" id="view-tools" hidden>
+    <label>View<select id="mode"><option value="inline">Inline redline</option><option value="side-by-side">Before and after</option></select></label>
+    <label class="check"><input type="checkbox" id="changes-only"> Changes only</label>
+    <button type="button" id="share">Copy comparison link</button>
+    <button type="button" id="reference">Copy link for a post</button>
+    <button type="button" id="export-html">Export HTML</button>
+    <button type="button" id="export-json">Export evidence JSON</button>
+    <button type="button" id="print">Print / Save PDF</button>
+  </div>
+  <p id="export-note" class="export-note" hidden>Exports contain both selected versions. Downloaded copies retain their contents if forum access later changes.</p>
+  <ul id="warnings" class="warnings" hidden></ul>
+  <div id="comparison"></div>
+  <details id="source" hidden><summary>Markdown source comparison</summary><div id="source-content"></div></details>
+  <details id="provenance" hidden><summary>Comparison reference</summary><div class="metadata" id="metadata"></div></details>
+  <noscript>This comparison viewer requires JavaScript.</noscript>
+</main></body></html>

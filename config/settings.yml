@@ -1,0 +1,8 @@
+plugins:
+  redline_enabled:
+    default: false
+    client: true
+  redline_categories:
+    default: ""
+    type: category_list
+    client: true
