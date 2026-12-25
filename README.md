@@ -24,10 +24,10 @@ The committed `public/` assets and generated Rails view allow a later Discourse 
 - Match rows in a single table by row label and compare cells when the column structure is stable.
 - Expose emphasis, link-target and list-numbering changes through expanded before/after passages.
 - Copy a comparison URL or Markdown reference to paste into another post. Both include selected version numbers and SHA-256 hashes of the source and rendered snapshots.
-- Download a standalone HTML redline or JSON evidence containing both inputs, hashes, structured changes, engine version and source URL. Print or save a PDF through the browser.
+- Download a standalone HTML redline with the rendered comparison and Markdown differences, or a JSON file with both original snapshots and structured changes. Both include hashes, the comparison engine version and the source URL. Print or save a PDF through the browser.
 - Detect when a shared revision's contents have changed. The viewer requires an explicit refresh before showing the changed comparison.
 
-Exports retain their content independently of subsequent forum permissions. Export actions recheck access and content on the server before creating a download. The first draft uses reference links in posts; an expandable inline card and dedicated composer picker remain later work.
+Each HTML, JSON or Print action in the viewer requests the selected versions again. The server checks the reader's current permissions, and the browser compares the returned hashes with the displayed snapshots. If access is denied or the snapshots have changed, the viewer stops the export. Changes to forum permissions cannot revoke previously downloaded copies. The first draft uses reference links in posts. An expandable inline card and dedicated composer picker remain later work.
 
 ## Architecture and files
 
@@ -57,7 +57,7 @@ npm run test:browser
 npm run refine
 ```
 
-`test:ruby` uses a workspace-local CRuby 3.4 WebAssembly binary. It syntax-checks Ruby files and ERB, executes the pure Ruby history/access tests and checks Ruby/JavaScript hash compatibility. It does not load Rails, ActiveRecord or Guardian. Node currently emits an experimental WASI warning.
+`test:ruby` uses a workspace-local CRuby 3.4 WebAssembly binary. It checks Ruby and ERB syntax, tests history reconstruction, and exercises the actual controller actions, serializer callbacks and viewer export controls with in-memory fixtures. It also checks Ruby/JavaScript hash compatibility. Rails, ActiveRecord and Guardian are represented by test doubles for these checks. Node currently emits an experimental WASI warning.
 
 `test:browser` uses installed Chrome through Playwright Core. Set `CHROME_PATH` if Chrome is outside the Windows default location. It launches a short-lived loopback synthetic API, then checks real worker execution under a restrictive CSP, subfolder paths, both views, filtering, downloads, PDF rendering, mobile width, share-link reloads, stale hashes, racing selections and denied API responses. It closes Chrome and the server on completion. Artifacts are written to `test-results/`.
 
@@ -75,7 +75,9 @@ GET /redline/posts/:post_id/versions.json?before=101
 GET /redline/posts/:post_id/compare.json?from=3&to=9
 ```
 
-The version list returns at most 50 entries and a `next_before` cursor. Unlisted versions are omitted for ordinary viewers but remain directly selectable when permitted. Hidden revisions are governed by core's cumulative version rule and checks on both transition boundaries. The server reconstructs only the contiguous retained history; missing or inconsistent transitions produce an explicit unavailable result.
+The version list returns at most 50 entries and a `next_before` cursor. Unlisted versions are omitted for ordinary viewers but remain directly selectable when permitted. Hidden revisions are governed by core's cumulative version rule and checks on both transition boundaries. The server reconstructs only the contiguous retained history. Missing or inconsistent transitions produce an explicit unavailable result.
+
+For a moderation-hidden post, the viewer, version list, comparison and export refresh require the same `can_view_hidden_post_revisions?` permission used in the pinned Discourse `PostsController#revisions` and `#latest_revision`. The post menu uses this same post-level decision. The history connector also checks its linked version pair. Hiding a single revision leaves other permitted comparisons on the post available.
 
 The pair endpoint takes shared locks on the post and loaded revisions inside one transaction to avoid straddling normal edits. Database transaction behavior, query costs, lock ordering under concurrent editing/hiding/deletion and all Guardian interactions require integration testing. The current topic title labels the comparison; historical title changes are outside this first draft.
 

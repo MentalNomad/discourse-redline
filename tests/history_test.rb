@@ -102,13 +102,21 @@ test("oversized selected snapshot and excessive history are rejected") do
   unavailable { history(revisions: Array.new(2001) { |n| { number: n + 2, modifications: {} } }) }
 end
 
+module SiteSetting
+  def self.redline_enabled = true
+  def self.redline_categories = ""
+end
+TopicFixture = Struct.new(:category_id, :title)
+PostFixture = Struct.new(:id, :topic, :hidden, :version, :raw, :cooked, :url, :created_at, :topic_id)
 class FakeGuardian
-  attr_accessor :post_visible, :history_visible, :staff, :hidden_numbers
+  attr_accessor :post_visible, :topic_visible, :history_visible, :staff, :hidden_numbers
   def initialize
-    @post_visible = @history_visible = true
+    @post_visible = @topic_visible = @history_visible = true
     @staff = false; @hidden_numbers = []
   end
-  def can_see?(_post); @post_visible; end
+  def can_see?(record) = record.is_a?(TopicFixture) ? @topic_visible : @post_visible
+  def can_view_hidden_post_revisions? = @staff
+  def can_navigate_unlisted_post_revisions? = @staff
   def can_view_edit_history?(_post); @history_visible; end
   def can_view_post_version?(_post, number); @staff || @hidden_numbers.none? { |n| n <= number }; end
   def can_see_post_revision?(revision); @staff || !revision.hidden; end
@@ -116,20 +124,20 @@ end
 Revision = Struct.new(:hidden)
 test("both historical boundaries and cumulative core permission rule apply") do
   g = FakeGuardian.new
+  post = PostFixture.new(42, TopicFixture.new(8), false)
   rows = { 2 => Revision.new(true), 3 => Revision.new(false) }
   g.hidden_numbers = [2]
-  assert(!DiscourseRedline::Access.version_visible?(g, :post, 1, rows))
-  assert(!DiscourseRedline::Access.version_visible?(g, :post, 3, rows))
+  assert(!DiscourseRedline::Access.version_visible?(g, post, 1, rows))
+  assert(!DiscourseRedline::Access.version_visible?(g, post, 3, rows))
   g.staff = true
-  assert(DiscourseRedline::Access.version_visible?(g, :post, 1, rows))
+  assert(DiscourseRedline::Access.version_visible?(g, post, 1, rows))
 end
 
 test("post and edit-history visibility are independent requirements") do
   g = FakeGuardian.new
+  post = PostFixture.new(42, TopicFixture.new(8), false)
   g.post_visible = false
-  assert(!DiscourseRedline::Access.version_visible?(g, :post, 1, {}))
+  assert(!DiscourseRedline::Access.version_visible?(g, post, 1, {}))
   g.post_visible = true; g.history_visible = false
-  assert(!DiscourseRedline::Access.version_visible?(g, :post, 1, {}))
+  assert(!DiscourseRedline::Access.version_visible?(g, post, 1, {}))
 end
-
-puts "#{$redline_tests} standalone Ruby tests passed"

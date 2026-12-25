@@ -78,9 +78,9 @@ class DiscourseRedline::ComparisonsController < ::ApplicationController
     # a pair from straddling a concurrent edit, and protect loaded boundaries.
     Post.transaction do
       @post = Post.lock("FOR SHARE").find_by(id: id)
-      raise Discourse::NotFound unless @post && guardian.can_see?(@post) && guardian.can_see?(@post.topic)
-      raise Discourse::NotFound unless DiscourseRedline::Access.category_enabled?(@post.topic.category_id)
-      raise Discourse::InvalidAccess unless guardian.can_view_edit_history?(@post)
+      access = DiscourseRedline::Access.history_access(guardian, @post)
+      raise Discourse::InvalidAccess if access == :forbidden
+      raise Discourse::NotFound unless access == :allowed
       scope = PostRevision.where(post_id: id)
       if scope.sum(Arel.sql("octet_length(modifications)")) > DiscourseRedline::History::MAX_HISTORY_BYTES
         raise DiscourseRedline::History::Unavailable, "Revision history exceeds the draft's size limit."
