@@ -44,6 +44,75 @@ describe DiscourseRedline::ComparisonsController do
     expect(response.status).to eq(200)
   end
 
+  context "when moderation hides the post itself" do
+    before { post.update!(hidden: true) }
+
+    def expect_history_access(status)
+      get "/posts/#{post.id}/revisions/2.json"
+      expect(response.status).to eq(status)
+      get "/posts/#{post.id}/revisions/latest.json"
+      expect(response.status).to eq(status)
+      get "/redline/#{post.id}"
+      expect(response.status).to eq(status)
+      get "/redline/posts/#{post.id}/versions.json"
+      expect(response.status).to eq(status)
+      get "/redline/posts/#{post.id}/compare.json", params: { from: 1, to: 2 }
+      expect(response.status).to eq(status)
+    end
+
+    def expect_entry_flags(viewer, allowed)
+      guardian = Guardian.new(viewer)
+      revision = PostRevision.find_by!(post_id: post.id, number: 2)
+      expect(PostSerializer.new(post, scope: guardian).redline_available).to eq(allowed)
+      expect(PostRevisionSerializer.new(revision, scope: guardian).redline_available).to eq(allowed)
+    end
+
+    it "matches native history denial even for the author who can read the post" do
+      sign_in(user)
+      expect(user.guardian.can_see?(post)).to be(true)
+      expect(user.guardian.can_view_edit_history?(post)).to be(true)
+      expect_history_access(404)
+      expect_entry_flags(user, false)
+    end
+
+    it "preserves native hidden-history access for staff" do
+      sign_in(admin)
+      expect_history_access(200)
+      expect_entry_flags(admin, true)
+      expect(response.parsed_body.dig("before", "raw")).to eq("Original wording")
+    end
+
+    it "restores the author's entry points when the post is visible again" do
+      sign_in(user)
+      post.update!(hidden: false)
+      expect_history_access(200)
+      expect_entry_flags(user, true)
+    end
+  end
+
+  it "checks the post again when export refreshes a previously visible pair" do
+    sign_in(user)
+    get "/redline/posts/#{post.id}/compare.json", params: { from: 1, to: 2 }
+    expect(response.status).to eq(200)
+    post.update!(hidden: true)
+    get "/redline/posts/#{post.id}/compare.json", params: { from: 1, to: 2 }
+    expect(response.status).to eq(404)
+    expect(response.body).not_to include("Original wording", "Revised wording")
+  end
+
+  it "limits a hidden transition without hiding the whole post" do
+    PostRevisor.new(post).revise!(user, { raw: "Latest wording" }, force_new_version: true)
+    PostRevision.find_by!(post_id: post.id, number: 3).hide!
+    revision = PostRevision.find_by!(post_id: post.id, number: 2)
+    viewer = Guardian.new(user)
+    expect(PostSerializer.new(post, scope: viewer).redline_available).to be(true)
+    expect(PostRevisionSerializer.new(revision, scope: viewer).redline_available).to be(false)
+    get "/redline/posts/#{post.id}/versions.json"
+    expect(response.parsed_body["versions"].map { |v| v["version"] }).to eq([1])
+    get "/redline/posts/#{post.id}/compare.json", params: { from: 1, to: 1 }
+    expect(response.status).to eq(200)
+  end
+
   it "denies both sides of a hidden revision to ordinary viewers" do
     PostRevision.find_by!(post_id: post.id, number: 2).hide!
     get "/redline/posts/#{post.id}/compare.json", params: { from: 1, to: 2 }
